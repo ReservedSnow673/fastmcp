@@ -5,6 +5,7 @@ import importlib.util
 import json
 import os
 import platform
+import shutil
 import subprocess
 import sys
 from contextlib import contextmanager, suppress
@@ -301,6 +302,10 @@ async def inspector(
                 "and added to your system PATH."
             )
             sys.exit(1)
+        if npx_cmd == "npx.cmd":
+            # npx.cmd locates its own files through `%~dp0`, which is wrong when
+            # cmd.exe runs the file by a quoted bare name.
+            npx_cmd = shutil.which(npx_cmd) or npx_cmd
 
         inspector_cmd = "@modelcontextprotocol/inspector"
         if inspector_version:
